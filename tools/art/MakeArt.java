@@ -35,6 +35,25 @@ public class MakeArt {
             save(icon(sizes[i]), new File(res, "mipmap-" + densities[i] + "/ic_launcher.png"));
         }
         save(banner(320, 180), new File(res, "drawable-xhdpi/banner.png"));
+
+        File store = new File(root, "store/art");
+        save(icon(512), new File(store, "icon-512.png"));
+        save(storeBanner(), new File(store, "banner-1280x720.png"));
+    }
+
+    /** Banner 1280x720 per la scheda dello store: sfondo opaco, marchio entro l'area sicura. */
+    static BufferedImage storeBanner() {
+        int width = 1280;
+        int height = 720;
+        // area sicura indicata da Amazon per l'icona Fire TV 1280x720
+        int safeWidth = 882;
+        int safeHeight = 448;
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = canvas(image);
+        background(g, width, height);
+        lockup(g, width / 2.0, height / 2.0, safeWidth * 0.80, safeHeight * 0.46);
+        g.dispose();
+        return image;
     }
 
     static void save(BufferedImage image, File file) throws Exception {

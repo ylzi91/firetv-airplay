@@ -1,0 +1,12 @@
+FuocoAriaTv trasforma il tuo televisore in uno schermo per la Duplicazione schermo di iPhone e iPad: apri il Centro di Controllo sul telefono o sul tablet, scegli il nome del televisore e guarda subito foto, video, presentazioni o l'intero schermo direttamente sul grande schermo.
+
+Caratteristiche principali:
+- Video fluido e perfettamente sincronizzato con l'audio, senza configurazioni
+- Riconoscimento automatico del formato 16:9: niente bande nere inutili sui video panoramici
+- PIN di sicurezza a 4 cifre al primo collegamento (si può disattivare), per evitare collegamenti da dispositivi che non sono i tuoi
+- I dispositivi già abbinati vengono ricordati: dalle volte successive il collegamento è immediato
+- Funziona solo sulla rete Wi-Fi di casa: nessun dato esce mai da lì e non è richiesto alcun account
+
+FuocoAriaTv è software libero, pubblicato con licenza GPLv3: il codice sorgente è pubblico su GitHub insieme all'informativa sulla privacy.
+
+Requisiti: un iPhone o iPad con la Duplicazione schermo, collegato alla stessa rete Wi-Fi del televisore.

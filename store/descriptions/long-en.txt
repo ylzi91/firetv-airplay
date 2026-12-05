@@ -1,0 +1,12 @@
+FuocoAriaTv turns your TV into a receiver for Screen Mirroring from iPhone and iPad: open Control Center on your phone or tablet, pick your TV's name, and watch photos, videos, presentations, or your whole screen right on the big screen.
+
+Key features:
+- Smooth video, perfectly synced with audio, with no setup required
+- Automatic 16:9 format detection: no unnecessary black bars on widescreen video
+- 4-digit security PIN on first connection (can be turned off), so only your own devices can connect
+- Devices that already paired are remembered: later connections are instant
+- Works only over your home Wi-Fi network: no data ever leaves it, and no account is required
+
+FuocoAriaTv is free software, released under the GPLv3 license: the source code is public on GitHub, along with the privacy policy.
+
+Requirements: an iPhone or iPad with Screen Mirroring, connected to the same Wi-Fi network as the TV.
