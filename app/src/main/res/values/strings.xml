@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fire TV AirPlay</string>
+    <string name="receiver_name">Fire TV AirPlay</string>
+    <string name="instructions">Su iPhone o iPad apri il Centro di Controllo,\ntocca “Duplicazione schermo” e scegli questo nome.</string>
+    <string name="address">Indirizzo IP: %1$s</string>
+    <string name="no_network">Nessuna connessione di rete</string>
+    <string name="phase_note">Durante la duplicazione, il tasto centrale del telecomando cambia il formato.</string>
+    <string name="framing_auto">Formato automatico: i video 16:9 riempiono lo schermo</string>
+    <string name="framing_original">Formato originale: immagine intera</string>
+    <string name="framing_zoom">Formato 16:9: sempre ingrandito</string>
+    <string name="status_starting">Annuncio sulla rete in corso…</string>
+    <string name="status_announced">Pronto, in attesa di un collegamento</string>
+    <string name="status_failed">Avvio non riuscito: %1$s</string>
+    <string name="status_connecting">Collegamento in corso: %1$s</string>
+    <string name="status_receiving">Collegato: %1$s\nVideo %2$d×%3$d, %4$d fotogrammi · %5$d pacchetti audio</string>
+    <string name="unknown_client">dispositivo</string>
+</resources>

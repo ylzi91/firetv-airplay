@@ -1,0 +1,171 @@
+package local.firetv.airplay
+
+import android.app.Activity
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.os.Bundle
+import android.util.Log
+import android.view.KeyEvent
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.View
+import android.view.WindowManager
+import android.widget.TextView
+import java.net.Inet4Address
+
+/** Il video a schermo intero e, quando non c'è, la schermata di attesa. */
+class MainActivity : Activity(), SurfaceHolder.Callback {
+
+    private lateinit var videoView: SurfaceView
+    private lateinit var framer: VideoFramer
+    private lateinit var framingView: TextView
+    private val hideFraming = Runnable { framingView.visibility = View.GONE }
+    private lateinit var waitingView: View
+
+    private lateinit var nameView: TextView
+    private lateinit var statusView: TextView
+    private lateinit var addressView: TextView
+    private lateinit var receiver: AirPlayReceiver
+    private lateinit var connectivity: ConnectivityManager
+
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
+            showAddress(linkProperties.ipv4Address())
+        }
+
+        override fun onLost(network: Network) {
+            showAddress(null)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        // niente salvaschermo mentre l'app è aperta, così il ricevitore resta raggiungibile
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        nameView = findViewById(R.id.name)
+        statusView = findViewById(R.id.status)
+        videoView = findViewById(R.id.video)
+        waitingView = findViewById(R.id.waiting)
+        framingView = findViewById(R.id.framing)
+        framer = VideoFramer(this, videoView)
+        addressView = findViewById(R.id.address)
+        connectivity = getSystemService(ConnectivityManager::class.java)
+        receiver = AirPlayReceiver(this) { runOnUiThread { show(it) } }
+        videoView.holder.addCallback(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val current = connectivity.activeNetwork?.let { connectivity.getLinkProperties(it) }
+        showAddress(current?.ipv4Address())
+        connectivity.registerDefaultNetworkCallback(networkCallback)
+        receiver.start()
+    }
+
+    override fun onStop() {
+        framer.hide()
+        receiver.stop()
+        connectivity.unregisterNetworkCallback(networkCallback)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        videoView.holder.removeCallback(this)
+        receiver.release()
+        super.onDestroy()
+    }
+
+    /** Durante la duplicazione il tasto centrale (o Menu) del telecomando cambia il formato. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val changes = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER ||
+            keyCode == KeyEvent.KEYCODE_MENU
+        if (!changes || !framer.showing) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) {
+            framingView.setText(
+                when (framer.nextMode()) {
+                    FramingMode.AUTO -> R.string.framing_auto
+                    FramingMode.ORIGINAL -> R.string.framing_original
+                    FramingMode.ZOOM -> R.string.framing_zoom
+                },
+            )
+            framingView.visibility = View.VISIBLE
+            framingView.removeCallbacks(hideFraming)
+            framingView.postDelayed(hideFraming, 3_000)
+        }
+        return true
+    }
+
+    override fun surfaceCreated(holder: SurfaceHolder) = receiver.setSurface(holder.surface)
+
+    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+
+    override fun surfaceDestroyed(holder: SurfaceHolder) = receiver.setSurface(null)
+
+    @Suppress("DEPRECATION") // l'API sostitutiva non esiste su Android 9
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+        }
+    }
+
+    private fun show(event: ReceiverEvent) {
+        if (event is ReceiverEvent.Picture) {
+            framer.show(event.width, event.height)
+            waitingView.visibility = View.GONE
+            return
+        }
+        // gli aggiornamenti dei contatori non devono coprire il video
+        if (event !is ReceiverEvent.Active) {
+            framer.hide()
+            framingView.visibility = View.GONE
+            waitingView.visibility = View.VISIBLE
+        }
+        statusView.text = when (event) {
+            ReceiverEvent.Starting -> getString(R.string.status_starting)
+            is ReceiverEvent.Announced -> {
+                nameView.text = event.name
+                getString(R.string.status_announced)
+            }
+            is ReceiverEvent.Failed -> getString(R.string.status_failed, event.detail)
+            ReceiverEvent.Idle -> getString(R.string.status_announced)
+            is ReceiverEvent.Active -> describe(event.session)
+            is ReceiverEvent.Picture -> return
+        }
+    }
+
+    private fun describe(session: Session): String {
+        val client = session.client ?: getString(R.string.unknown_client)
+        if (session.videoFrames == 0 && session.audioPackets == 0) {
+            return getString(R.string.status_connecting, client)
+        }
+        return getString(
+            R.string.status_receiving,
+            client,
+            session.videoWidth,
+            session.videoHeight,
+            session.videoFrames,
+            session.audioPackets,
+        )
+    }
+
+    private fun showAddress(ip: String?) = runOnUiThread {
+        Log.i(TAG, "Indirizzo IP: ${ip ?: "nessuno"}")
+        receiver.networkAddress(ip)
+        addressView.text =
+            if (ip != null) getString(R.string.address, ip) else getString(R.string.no_network)
+    }
+
+    private fun LinkProperties.ipv4Address(): String? = linkAddresses
+        .map { it.address }
+        .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }
+        ?.hostAddress
+
+    private companion object {
+        const val TAG = "AirPlayRx"
+    }
+}

@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+native-deps/downloads/
+native-deps/work/
+# generati: si ricreano con native-deps/build-openssl.sh
+app/src/main/cpp/third_party/openssl/
+# l'APK va nelle release di GitHub, non nella cronologia
+dist/
+*.apk
+.DS_Store
