@@ -23,8 +23,8 @@ android {
         applicationId = "io.github.ylzi91.fuocoariatv"
         minSdk = 28 // Fire OS 7 = Android 9
         targetSdk = 36 // richiesto da Amazon per Fire OS 16
-        versionCode = 8
-        versionName = "1.1"
+        versionCode = 9
+        versionName = "1.1.1"
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
