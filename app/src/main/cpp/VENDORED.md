@@ -18,6 +18,6 @@ Testando la protezione con PIN di questa app abbiamo trovato alcuni modi per com
 arrivare comunque a una sessione attiva, senza conoscere il PIN mostrato in TV; in un caso un ordine
 particolare delle richieste può anche far terminare il processo. Marcati con `FuocoAriaTv:` nei file
 `pairing.h`, `pairing.c`, `raop.c` e `raop_handlers.h`, abbiamo aggiunto i controlli che mancavano, senza
-toccare il funzionamento normale (misurato di nuovo con un iPhone e un iPad dopo la modifica). Non pubblichiamo
+toccare il funzionamento normale (primo abbinamento col PIN provato con un iPhone reale). Non pubblichiamo
 qui i dettagli degli scenari; chi è interessato può contattarci tramite le Issue del repository
 (https://github.com/ylzi91/firetv-airplay).

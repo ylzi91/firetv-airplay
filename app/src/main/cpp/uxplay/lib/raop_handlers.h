@@ -517,8 +517,12 @@ raop_handler_pairverify(raop_conn_t *conn,
     /* FuocoAriaTv: il controllo "e' un dispositivo gia' abbinato?" deve valere
      * a ogni passo 1, non solo al primo: calcolandolo solo dentro l'if sopra,
      * un secondo pair-verify sulla stessa connessione (lo stato non e' piu'
-     * INITIAL/FINISHED) lo saltava del tutto, lasciando passare chiunque. */
-    register_check = raop->use_pin;
+     * INITIAL/FINISHED) lo saltava del tutto, lasciando passare chiunque.
+     * Fa eccezione la connessione che ha appena completato l'abbinamento col
+     * PIN: il dispositivo viene registrato solo piu' tardi (alla richiesta
+     * SETUP), quindi qui non risulterebbe ancora abbinato pur avendo appena
+     * dimostrato di conoscere il PIN. */
+    register_check = raop->use_pin && !pairing_session_did_pin_setup(conn->session);
     unsigned char public_key[X25519_KEY_SIZE];
     unsigned char signature[PAIRING_SIG_SIZE];
     const unsigned char *data = NULL;
