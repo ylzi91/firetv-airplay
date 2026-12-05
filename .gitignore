@@ -11,3 +11,6 @@ app/src/main/cpp/third_party/openssl/
 dist/
 *.apk
 .DS_Store
+# chiavi di firma: non devono mai finire nel repository
+*.jks
+*.keystore

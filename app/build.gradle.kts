@@ -3,6 +3,16 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Firma di release: percorso e password stanno fuori dal repository, in ~/.gradle/gradle.properties
+// oppure in variabili d'ambiente con gli stessi nomi.
+fun secret(name: String): String? =
+    providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orNull
+
+val keystorePath = secret("FUOCOARIA_KEYSTORE")
+if (keystorePath == null) {
+    logger.warn("FUOCOARIA_KEYSTORE non impostata: l'APK di release non verrà firmato.")
+}
+
 android {
     namespace = "io.github.ylzi91.fuocoariatv"
     compileSdk = 35
@@ -27,10 +37,22 @@ android {
         }
     }
 
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = secret("FUOCOARIA_KEYSTORE_PASSWORD")
+                keyAlias = secret("FUOCOARIA_KEY_ALIAS")
+                keyPassword = secret("FUOCOARIA_KEY_PASSWORD")
+                enableV1Signing = true // richiesta dalla documentazione di Amazon
+                enableV2Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // sideload personale: firmata con la chiave di debug, così si installa sopra le precedenti
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
         }
     }
