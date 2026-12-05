@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Fire TV AirPlay</string>
-    <string name="receiver_name">Fire TV AirPlay</string>
+    <string name="app_name">FuocoAriaTv</string>
+    <string name="receiver_name">FuocoAriaTv</string>
     <string name="instructions">Su iPhone o iPad apri il Centro di Controllo,\ntocca “Duplicazione schermo” e scegli questo nome.</string>
     <string name="address">Indirizzo IP: %1$s</string>
     <string name="no_network">Nessuna connessione di rete</string>

@@ -1,12 +1,12 @@
-# Fire TV AirPlay
+# FuocoAriaTv
 
-Ricevitore AirPlay (duplicazione schermo con audio) per Fire TV, per uso personale.
+App per Fire TV compatibile con la Duplicazione schermo di iPhone e iPad (video e audio).
 Protocollo: libreria di [UxPlay](https://github.com/FDH2/UxPlay) compilata con l'NDK; interfaccia in Kotlin.
 
 ## Uso
 
-1. Apri **Fire TV AirPlay** sulla TV. Il ricevitore è attivo solo mentre l'app è aperta.
-2. Su iPhone o iPad: Centro di Controllo → Duplicazione schermo → **Fire TV AirPlay**.
+1. Apri **FuocoAriaTv** sulla TV. Il ricevitore è attivo solo mentre l'app è aperta.
+2. Su iPhone o iPad: Centro di Controllo → Duplicazione schermo → **FuocoAriaTv**.
 3. Durante la duplicazione, il **tasto centrale** (o Menu) del telecomando cambia formato:
    automatico (i video 16:9 riempiono lo schermo) → originale → 16:9 sempre ingrandito.
 

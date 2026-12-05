@@ -115,7 +115,7 @@ class AirPlayReceiver(context: Context, private val onEvent: (ReceiverEvent) -> 
         onEvent(ReceiverEvent.Starting)
         val result = NativeAirPlay.start(name.toByteArray(), identity.hardwareAddress, keyFile.path, this, debugLog)
         if (result <= 0) {
-            onEvent(ReceiverEvent.Failed("server AirPlay, errore $result"))
+            onEvent(ReceiverEvent.Failed("server, errore $result"))
             return
         }
         port = result
