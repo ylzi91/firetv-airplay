@@ -61,6 +61,10 @@ android {
         checkReleaseBuilds = false // i controlli pensati per il Play Store qui non servono
     }
 
+    buildFeatures {
+        buildConfig = true // serve a mostrare versionName/versionCode nella schermata Informazioni
+    }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")

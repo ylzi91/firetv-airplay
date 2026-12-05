@@ -28,6 +28,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var pinOverlay: View
     private lateinit var pinView: TextView
     private val hidePin = Runnable { pinOverlay.visibility = View.GONE }
+    private lateinit var infoButton: Button
+    private lateinit var infoOverlay: View
 
     private lateinit var nameView: TextView
     private lateinit var statusView: TextView
@@ -71,6 +73,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             settings.requirePin = required
             receiver.setRequirePin(required)
         }
+        infoOverlay = findViewById(R.id.info_overlay)
+        infoButton = findViewById(R.id.info_button)
+        findViewById<TextView>(R.id.info_version).text =
+            getString(R.string.info_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        infoButton.setOnClickListener { showInfo(true) }
+        // a fuoco di default, così un primo tasto centrale premuto per sbaglio
+        // non disattiva il PIN invece di aprire le informazioni
+        infoButton.requestFocus()
     }
 
     override fun onStart() {
@@ -130,6 +140,24 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
+    /** Tasto Indietro: chiude prima le Informazioni, senza uscire dall'app. */
+    @Suppress("MissingSuperCall", "OVERRIDE_DEPRECATION", "DEPRECATION") // onBackPressed è ancora quello giusto su Fire OS 7
+    override fun onBackPressed() {
+        if (infoOverlay.visibility == View.VISIBLE) {
+            showInfo(false)
+            return
+        }
+        super.onBackPressed()
+    }
+
+    private fun showInfo(visible: Boolean) {
+        infoOverlay.visibility = if (visible) View.VISIBLE else View.GONE
+        if (visible) {
+            pinOverlay.removeCallbacks(hidePin)
+            hidePin.run()
+        }
+    }
+
     private fun showPinSetting(required: Boolean) {
         pinButton.setText(if (required) R.string.pin_setting_on else R.string.pin_setting_off)
     }
@@ -140,6 +168,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             hidePin.run()
             return
         }
+        showInfo(false)
         pinView.text = pin
         pinOverlay.visibility = View.VISIBLE
         pinOverlay.postDelayed(hidePin, PIN_TIMEOUT_MS)
