@@ -15,14 +15,14 @@ if (keystorePath == null) {
 
 android {
     namespace = "io.github.ylzi91.fuocoariatv"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.1.0"
     ndkVersion = "27.3.13750724"
 
     defaultConfig {
         applicationId = "io.github.ylzi91.fuocoariatv"
         minSdk = 28 // Fire OS 7 = Android 9
-        targetSdk = 34
+        targetSdk = 36 // richiesto da Amazon per Fire OS 16
         versionCode = 7
         versionName = "1.0"
 
@@ -58,7 +58,8 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false // i controlli pensati per il Play Store qui non servono
+        checkReleaseBuilds = true
+        abortOnError = false // vogliamo vedere tutti gli avvisi in un colpo solo
     }
 
     buildFeatures {

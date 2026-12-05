@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black">
+    android:background="@android:color/black"
+    tools:ignore="Overdraw">
+    <!-- il nero qui sotto il tema (@color/background, blu notte) è voluto: sono le
+         bande del letterbox dietro al video quando il formato non riempie lo schermo -->
+
 
     <SurfaceView
         android:id="@+id/video"
@@ -107,6 +112,7 @@
             android:layout_marginTop="16dp"
             android:letterSpacing="0.4"
             android:paddingStart="32dp"
+            android:paddingEnd="32dp"
             android:textColor="@color/text_primary"
             android:textSize="110sp"
             android:textStyle="bold" />

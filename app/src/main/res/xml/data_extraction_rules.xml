@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- allowBackup="false" esclude già il backup su cloud; qui escludiamo anche il
+     trasferimento diretto da dispositivo a dispositivo, coerentemente con la
+     privacy policy: nessun dato dell'app deve uscire da questo apparecchio. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+    </device-transfer>
+</data-extraction-rules>
