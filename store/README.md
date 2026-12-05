@@ -8,13 +8,15 @@
   882×448 indicata da Amazon per l'icona Fire TV.
 - `art/background-1920x1080.png` — immagine di sfondo 1920×1080 per la scheda Fire TV, senza
   trasparenza, marchio discreto entro l'area sicura 1214×830 (Amazon vi sovrappone testo).
-- `screenshots/` — tre screenshot 1920×1080 (JPEG, senza trasparenza) presi davvero dall'app:
-  la schermata di attesa, il PIN mostrato a un primo collegamento, la schermata Informazioni.
+- `screenshots/` — quattro screenshot 1920×1080 (JPEG, senza trasparenza) presi davvero dall'app:
+  la schermata di attesa, il PIN mostrato a un primo collegamento, la schermata Informazioni e
+  una duplicazione vera (`04-duplicazione.jpg`, da un iPad, con il formato automatico che
+  toglie le bande nere).
 
-Manca ancora almeno uno screenshot della duplicazione vera e propria (video in arrivo da un
-iPhone o iPad): va preso mentre un dispositivo sta davvero duplicando lo schermo, cosa che non
-si può simulare da qui. Appena lo fai, basta uno screenshot da Fire TV (`adb shell screencap`)
-nelle stesse dimensioni 1920×1080.
+Fonte del video nello screenshot di duplicazione: filmato della NASA (NASA Image and Video
+Library, materiale in genere di pubblico dominio). Non implica alcun legame o approvazione da
+parte della NASA. Non usare screenshot con la Home o l'interfaccia di un iPhone/iPad: mostrano
+dati personali e marchi Apple.
 
 Generato il 5 dicembre 2026 con `tools/art/MakeArt.java` (icona e banner) e screenshot reali
 dall'app in esecuzione sul Fire TV di prova.
