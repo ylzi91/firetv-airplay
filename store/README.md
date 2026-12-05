@@ -2,7 +2,8 @@
 
 - `descriptions/` — descrizione breve e lunga, in italiano e inglese, più qualche parola chiave.
   Testo semplice, da incollare così com'è nei campi della Developer Console.
-- `art/icon-512.png` — icona 512×512, sfondo trasparente (per lo slot "icone tablet").
+- `art/icon-512.png` e `art/icon-114.png` — icone per lo slot "icone tablet/telefono" (se la
+  Developer Console le mostra), sfondo trasparente.
 - `art/banner-1280x720.png` — immagine 1280×720, senza trasparenza, marchio entro l'area sicura
   882×448 indicata da Amazon per l'icona Fire TV.
 - `art/background-1920x1080.png` — immagine di sfondo 1920×1080 per la scheda Fire TV, senza

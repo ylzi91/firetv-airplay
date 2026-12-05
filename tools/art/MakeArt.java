@@ -38,6 +38,7 @@ public class MakeArt {
 
         File store = new File(root, "store/art");
         save(icon(512), new File(store, "icon-512.png"));
+        save(icon(114), new File(store, "icon-114.png"));
         save(storeBanner(), new File(store, "banner-1280x720.png"));
         save(storeBackground(), new File(store, "background-1920x1080.png"));
     }
