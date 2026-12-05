@@ -4,4 +4,7 @@
     <color name="text_primary">#FFFFFFFF</color>
     <color name="text_secondary">#FFAAB3C5</color>
     <color name="accent">#FF6CC4FF</color>
+    <color name="button">#FF1D2742</color>
+    <color name="button_focused">#FFFFC53D</color>
+    <color name="button_text_focused">#FF0B1020</color>
 </resources>

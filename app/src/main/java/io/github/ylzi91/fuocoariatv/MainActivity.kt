@@ -11,6 +11,7 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.TextView
 import java.net.Inet4Address
 
@@ -22,6 +23,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var framingView: TextView
     private val hideFraming = Runnable { framingView.visibility = View.GONE }
     private lateinit var waitingView: View
+    private lateinit var settings: Settings
+    private lateinit var pinButton: Button
+    private lateinit var pinOverlay: View
+    private lateinit var pinView: TextView
+    private val hidePin = Runnable { pinOverlay.visibility = View.GONE }
 
     private lateinit var nameView: TextView
     private lateinit var statusView: TextView
@@ -54,6 +60,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         connectivity = getSystemService(ConnectivityManager::class.java)
         receiver = AirPlayReceiver(this) { runOnUiThread { show(it) } }
         videoView.holder.addCallback(this)
+        settings = Settings(this)
+        pinOverlay = findViewById(R.id.pin_overlay)
+        pinView = findViewById(R.id.pin_code)
+        pinButton = findViewById(R.id.pin_button)
+        showPinSetting(settings.requirePin)
+        pinButton.setOnClickListener {
+            val required = !settings.requirePin
+            showPinSetting(required)
+            settings.requirePin = required
+            receiver.setRequirePin(required)
+        }
     }
 
     override fun onStart() {
@@ -113,7 +130,28 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
+    private fun showPinSetting(required: Boolean) {
+        pinButton.setText(if (required) R.string.pin_setting_on else R.string.pin_setting_off)
+    }
+
+    private fun showPin(pin: String?) {
+        pinOverlay.removeCallbacks(hidePin)
+        if (pin == null) {
+            hidePin.run()
+            return
+        }
+        pinView.text = pin
+        pinOverlay.visibility = View.VISIBLE
+        pinOverlay.postDelayed(hidePin, PIN_TIMEOUT_MS)
+    }
+
     private fun show(event: ReceiverEvent) {
+        when (event) {
+            is ReceiverEvent.PinRequested -> return showPin(event.pin)
+            ReceiverEvent.PinDone -> return showPin(null)
+            ReceiverEvent.Starting, is ReceiverEvent.Picture -> showPin(null)
+            else -> Unit
+        }
         if (event is ReceiverEvent.Picture) {
             framer.show(event.width, event.height)
             waitingView.visibility = View.GONE
@@ -134,7 +172,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             is ReceiverEvent.Failed -> getString(R.string.status_failed, event.detail)
             ReceiverEvent.Idle -> getString(R.string.status_announced)
             is ReceiverEvent.Active -> describe(event.session)
-            is ReceiverEvent.Picture -> return
+            is ReceiverEvent.Picture, is ReceiverEvent.PinRequested, ReceiverEvent.PinDone -> return
         }
     }
 
@@ -167,5 +205,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private companion object {
         const val TAG = "AirPlayRx"
+        const val PIN_TIMEOUT_MS = 90_000L
     }
 }

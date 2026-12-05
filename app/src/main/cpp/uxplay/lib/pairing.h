@@ -42,6 +42,12 @@ void pairing_get_public_key(pairing_t *pairing, unsigned char public_key[ED25519
 pairing_session_t *pairing_session_init(pairing_t *pairing);
 void pairing_session_set_setup_status(pairing_session_t *session);
 int pairing_session_check_handshake_status(pairing_session_t *session);
+/* FuocoAriaTv: usate per decidere se una connessione puo' fare SETUP senza
+ * un PIN aggiuntivo: o ha appena completato l'abbinamento SRP col PIN
+ * (pairing_session_did_pin_setup), o ha superato pair-verify per intero
+ * (pairing_session_is_verified, cioe' un dispositivo gia' abbinato prima). */
+bool pairing_session_did_pin_setup(pairing_session_t *session);
+bool pairing_session_is_verified(pairing_session_t *session);
 int pairing_session_handshake(pairing_session_t *session, const unsigned char ecdh_key[X25519_KEY_SIZE],
                               const unsigned char ed_key[ED25519_KEY_SIZE]);
 int pairing_session_get_public_key(pairing_session_t *session, unsigned char ecdh_key[X25519_KEY_SIZE]);

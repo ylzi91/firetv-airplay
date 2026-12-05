@@ -59,13 +59,15 @@ int dnssd_register_raop(dnssd_t *dnssd, unsigned short port) {
     (void) port;
     txt_record_t *txt = &private_of(dnssd)->raop;
     char features[22];
+    const char *pw = dnssd->pin_pw ? "true" : "false";
+    const char *sf = dnssd->pin_pw ? "0x8c" : RAOP_SF; /* bit 0x08: serve il PIN */
     assert(dnssd->pk); /* impostata da raop_set_dnssd */
     snprintf(features, sizeof(features), "0x%X,0x%X", dnssd->features1, dnssd->features2);
     txt->length = 0;
     return txt_add(txt, "ch", RAOP_CH) || txt_add(txt, "cn", RAOP_CN) || txt_add(txt, "da", RAOP_DA)
         || txt_add(txt, "et", RAOP_ET) || txt_add(txt, "vv", RAOP_VV) || txt_add(txt, "ft", features)
         || txt_add(txt, "am", GLOBAL_MODEL) || txt_add(txt, "md", RAOP_MD) || txt_add(txt, "rhd", RAOP_RHD)
-        || txt_add(txt, "pw", "false") || txt_add(txt, "sf", RAOP_SF) || txt_add(txt, "sr", RAOP_SR)
+        || txt_add(txt, "pw", pw) || txt_add(txt, "sf", sf) || txt_add(txt, "sr", RAOP_SR)
         || txt_add(txt, "ss", RAOP_SS) || txt_add(txt, "sv", RAOP_SV) || txt_add(txt, "tp", RAOP_TP)
         || txt_add(txt, "txtvers", RAOP_TXTVERS) || txt_add(txt, "vs", RAOP_VS) || txt_add(txt, "vn", RAOP_VN)
         || txt_add(txt, "pk", dnssd->pk);
@@ -83,7 +85,8 @@ int dnssd_register_airplay(dnssd_t *dnssd, unsigned short port) {
     snprintf(features, sizeof(features), "0x%X,0x%X", dnssd->features1, dnssd->features2);
     txt->length = 0;
     return txt_add(txt, "deviceid", device_id) || txt_add(txt, "features", features)
-        || txt_add(txt, "pw", "false") || txt_add(txt, "flags", "0x4") || txt_add(txt, "model", GLOBAL_MODEL)
+        || txt_add(txt, "pw", dnssd->pin_pw ? "true" : "false") || txt_add(txt, "flags", "0x4")
+        || txt_add(txt, "model", GLOBAL_MODEL)
         || txt_add(txt, "pk", dnssd->pk) || txt_add(txt, "pi", AIRPLAY_PI)
         || txt_add(txt, "srcvers", AIRPLAY_SRCVERS) || txt_add(txt, "vv", AIRPLAY_VV);
 }

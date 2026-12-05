@@ -267,6 +267,11 @@ raop_handler_pairpinstart(raop_conn_t *conn,
     }
     char pin[6] = { '\0' };
     snprintf(pin, 5, "%04u", pin_4);
+    /* FuocoAriaTv: riapre la finestra per un tentativo di abbinamento: senza
+     * questo, pair-setup-pin accettava un abbinamento anche se l'utente non
+     * aveva mai guardato la TV (il PIN sarebbe stato "0000", il default). */
+    raop->pin_pending = true;
+    raop->pin_fail_count = 0;
     if (raop->callbacks.display_pin) {
          raop->callbacks.display_pin(raop->callbacks.cls, pin);
     }
@@ -309,6 +314,15 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
   
     if (PLIST_IS_STRING(req_method_node) && PLIST_IS_STRING(req_user_node)) {
         /* this is the initial pair-setup-pin request */
+        /* FuocoAriaTv: senza un PIN appena mostrato in TV (pair-pin-start),
+         * rifiutiamo subito: altrimenti si potrebbe tentare l'abbinamento
+         * usando il PIN di default "0000", che l'utente non ha mai visto. */
+        if (!raop->pin_pending) {
+            logger_log(raop->logger, LOGGER_ERR,
+                       "pair-setup-pin: richiesto senza aver prima mostrato un PIN in TV, rifiutato");
+            plist_free(req_root_node);
+            goto authentication_failed;
+        }
         const char *salt = NULL;
         char pin[6] = { '\0' };
         char *pk = NULL;
@@ -374,6 +388,11 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
         plist_free(req_root_node);
         if (ret < 0) {
             logger_log(raop->logger, LOGGER_ERR, "Client Authentication Failure (client proof not validated)");
+            /* FuocoAriaTv: limita i tentativi di indovinare il PIN mentre resta
+             * visibile; esauriti, bisogna farne mostrare uno nuovo in TV. */
+            if (++raop->pin_fail_count >= MAX_PW_ATTEMPTS) {
+                raop->pin_pending = false;
+            }
             goto authentication_failed;
         }
         if (logger_debug) {
@@ -418,9 +437,16 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
         plist_free(req_root_node);
         if (ret < 0) {
             logger_log(raop->logger, LOGGER_ERR, "pair-pin-setup (step 3): client authentication failed\n");
+            /* FuocoAriaTv: stesso limite di tentativi del passo 2 */
+            if (++raop->pin_fail_count >= MAX_PW_ATTEMPTS) {
+                raop->pin_pending = false;
+            }
             goto authentication_failed;
         } else {
             logger_log(raop->logger, LOGGER_DEBUG, "pair-pin-setup success\n");
+            /* FuocoAriaTv: abbinamento riuscito, il PIN mostrato e' consumato */
+            raop->pin_pending = false;
+            raop->pin_fail_count = 0;
         }
         pairing_session_set_setup_status(conn->session);
         plist_t res_root_node = plist_new_dict();
@@ -447,6 +473,15 @@ raop_handler_pairsetup(raop_conn_t *conn,
     //const char *data;
     int datalen = 0;
 
+    /* FuocoAriaTv: questo e' il vecchio abbinamento senza PIN; se l'opzione
+     * PIN e' attiva deve restare l'unica strada, altrimenti la si scavalca
+     * del tutto passando da qui invece che da /pair-setup-pin. */
+    if (raop->use_pin) {
+        logger_log(raop->logger, LOGGER_INFO, "pair-setup (senza PIN) rifiutato: e' richiesto il PIN");
+        http_response_init(response, "RTSP/1.0", 470, "Client Authentication Failure");
+        return;
+    }
+
     //data =
     http_request_get_data(request, &datalen);
     if (datalen != 32) {
@@ -471,15 +506,19 @@ raop_handler_pairverify(raop_conn_t *conn,
                         char **response_data, int *response_datalen)
 {
     raop_t *raop = conn->raop;
-    bool register_check = false;  
+    bool register_check = false;
     if (pairing_session_check_handshake_status(conn->session)) {
         if (raop->use_pin) {
             pairing_session_set_setup_status(conn->session);
-            register_check = true;
         } else {
             return;
         }
     }
+    /* FuocoAriaTv: il controllo "e' un dispositivo gia' abbinato?" deve valere
+     * a ogni passo 1, non solo al primo: calcolandolo solo dentro l'if sopra,
+     * un secondo pair-verify sulla stessa connessione (lo stato non e' piu'
+     * INITIAL/FINISHED) lo saltava del tutto, lasciando passare chiunque. */
+    register_check = raop->use_pin;
     unsigned char public_key[X25519_KEY_SIZE];
     unsigned char signature[PAIRING_SIG_SIZE];
     const unsigned char *data = NULL;
@@ -734,7 +773,19 @@ raop_handler_setup(raop_conn_t *conn,
     const char *dacp_id = NULL;
     const char *active_remote_header = NULL;
     bool logger_debug = (logger_get_level(raop->logger) >= LOGGER_DEBUG);
-    
+
+    /* FuocoAriaTv: con il PIN attivo, SETUP non controllava affatto che questa
+     * connessione avesse mai superato un abbinamento o una verifica: bastava
+     * collegarsi e chiedere SETUP direttamente. Lo ammettiamo solo se questa
+     * connessione ha appena completato l'abbinamento col PIN, oppure ha
+     * superato pair-verify per intero (dispositivo gia' abbinato prima). */
+    if (raop->use_pin && !pairing_session_did_pin_setup(conn->session)
+        && !pairing_session_is_verified(conn->session)) {
+        logger_log(raop->logger, LOGGER_INFO, "SETUP rifiutato: connessione non abbinata/verificata");
+        http_response_init(response, "RTSP/1.0", 401, "Unauthorized");
+        return;
+    }
+
     const char *data = NULL;
     int data_len = 0;
     data = http_request_get_data(request, &data_len);

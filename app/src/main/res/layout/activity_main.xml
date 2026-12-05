@@ -60,9 +60,51 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/phase_note"
+            android:text="@string/hint_framing"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/pin_button"
+                style="@style/TvButton" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- PIN da digitare sul dispositivo che si abbina, sopra tutto il resto -->
+    <LinearLayout
+        android:id="@+id/pin_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF0B1020"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pin_title"
+            android:textColor="@color/text_secondary"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/pin_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:letterSpacing="0.4"
+            android:paddingStart="32dp"
+            android:textColor="@color/text_primary"
+            android:textSize="110sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

@@ -3,4 +3,17 @@
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@color/background</item>
     </style>
+    <!-- pulsanti per il telecomando: quello selezionato deve vedersi bene da lontano -->
+    <style name="TvButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">8dp</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:background">@drawable/button_background</item>
+        <item name="android:textColor">@color/button_label</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>

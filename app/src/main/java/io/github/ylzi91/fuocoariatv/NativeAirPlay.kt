@@ -17,6 +17,7 @@ object NativeAirPlay {
         keyFile: String,
         listener: Listener,
         debugLog: Boolean,
+        requirePin: Boolean,
     ): Int
 
     /** Record TXT di _raop._tcp (true) o _airplay._tcp (false), nel formato DNS-SD. */
@@ -48,6 +49,14 @@ object NativeAirPlay {
         fun onAudioData(data: ByteArray, compressionType: Int, localTimeNs: Long)
         fun onAudioFlush()
         fun onVolume(db: Float)
+
+        /** Da mostrare sullo schermo: il dispositivo che si abbina deve digitarlo. */
+        fun onShowPin(pin: String)
+
+        /** Un dispositivo ha superato il PIN: va ricordato tramite la sua chiave pubblica. */
+        fun onClientPaired(publicKey: String, name: ByteArray)
+
+        fun isClientPaired(publicKey: String): Boolean
     }
 
     /** Valori di reset_type_t in raop.h. */

@@ -30,6 +30,9 @@ sealed interface ReceiverEvent {
     /** C'è un'immagine a schermo, di queste dimensioni. */
     data class Picture(val width: Int, val height: Int) : ReceiverEvent
     data object Idle : ReceiverEvent
+    /** Un dispositivo nuovo deve digitare questo PIN. */
+    data class PinRequested(val pin: String) : ReceiverEvent
+    data object PinDone : ReceiverEvent
 }
 
 /** Il ricevitore: server di UxPlay più annuncio mDNS. Vive finché l'app è aperta. */
@@ -39,6 +42,7 @@ class AirPlayReceiver(context: Context, private val onEvent: (ReceiverEvent) -> 
     private val identity = ReceiverIdentity(context)
     private val advertiser = MdnsAdvertiser(context)
     private val keyFile = File(context.filesDir, "airplay-pairing.pem")
+    private val settings = Settings(context)
     /** Il log dettagliato di UxPlay serve solo nella versione di sviluppo. */
     private val debugLog = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     /** Senza, il Wi-Fi risparmia energia e i pacchetti arrivano a singhiozzo. */
@@ -93,6 +97,15 @@ class AirPlayReceiver(context: Context, private val onEvent: (ReceiverEvent) -> 
         }
     }
 
+    /** Attiva o disattiva la richiesta del PIN: il ricevitore riparte per annunciarlo. */
+    fun setRequirePin(required: Boolean) = onControlThread {
+        settings.requirePin = required
+        if (port != 0) {
+            stopServer()
+            startServer()
+        }
+    }
+
     /** La Surface su cui disegnare il video; null quando sta per essere distrutta. */
     fun setSurface(surface: Surface?) = video.setSurface(surface)
 
@@ -113,7 +126,14 @@ class AirPlayReceiver(context: Context, private val onEvent: (ReceiverEvent) -> 
     private fun startServer() {
         if (port != 0) return
         onEvent(ReceiverEvent.Starting)
-        val result = NativeAirPlay.start(name.toByteArray(), identity.hardwareAddress, keyFile.path, this, debugLog)
+        val result = NativeAirPlay.start(
+            name.toByteArray(),
+            identity.hardwareAddress,
+            keyFile.path,
+            this,
+            debugLog,
+            settings.requirePin,
+        )
         if (result <= 0) {
             onEvent(ReceiverEvent.Failed("server, errore $result"))
             return
@@ -231,6 +251,7 @@ class AirPlayReceiver(context: Context, private val onEvent: (ReceiverEvent) -> 
     override fun onClient(name: ByteArray, model: ByteArray) {
         client = "${String(name)} (${String(model)})"
         Log.i(TAG, "Richiesta di collegamento da $client")
+        onEvent(ReceiverEvent.PinDone)
         publishSession()
     }
 
@@ -308,6 +329,20 @@ class AirPlayReceiver(context: Context, private val onEvent: (ReceiverEvent) -> 
         Log.i(TAG, "Volume richiesto: $db dB")
         audio.setVolume(db)
     }
+
+    override fun onShowPin(pin: String) {
+        Log.i(TAG, "PIN mostrato sullo schermo")
+        onEvent(ReceiverEvent.PinRequested(pin))
+    }
+
+    override fun onClientPaired(publicKey: String, name: ByteArray) {
+        Log.i(TAG, "Dispositivo abbinato con il PIN")
+        settings.remember(publicKey)
+        onEvent(ReceiverEvent.PinDone)
+    }
+
+    override fun isClientPaired(publicKey: String): Boolean =
+        settings.isPaired(publicKey).also { Log.i(TAG, "Dispositivo ${if (it) "già abbinato" else "non abbinato: serve il PIN"}") }
 
     /** Ritardo cattura→schermo del video: serve all'audio per stare al passo. */
     private fun measureVideoDelay(captureNs: Long) {

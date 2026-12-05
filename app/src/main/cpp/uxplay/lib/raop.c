@@ -77,6 +77,14 @@ struct raop_s {
      /* for temporary storage of pin during pair-pin start */
     unsigned short pin;
     bool use_pin;
+
+    /* FuocoAriaTv: true solo subito dopo che un PIN e' stato davvero generato
+     * e mostrato in TV da pair-pin-start; senza questo, pair-setup-pin
+     * accettava tentativi anche quando non era mai stato mostrato nulla
+     * (il PIN restava "0000", il valore di default). pin_fail_count limita i
+     * tentativi di indovinarlo mentre resta visibile. */
+    bool pin_pending;
+    unsigned char pin_fail_count;
   
      /* public key as string */
     char pk_str[2*ED25519_KEY_SIZE + 1];
@@ -633,6 +641,8 @@ raop_init(raop_callbacks_t *callbacks) {
     /* initialise stored pin */
     raop->pin = 0;
     raop->use_pin = false;
+    raop->pin_pending = false; /* FuocoAriaTv */
+    raop->pin_fail_count = 0;  /* FuocoAriaTv */
 
     /* initialize switch for display of client's streaming data records */    
     raop->clientFPSdata = 0;

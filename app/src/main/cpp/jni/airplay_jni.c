@@ -25,7 +25,8 @@ static pthread_key_t g_env_key;
 static struct {
     jobject listener;
     jmethodID client, connection_opened, connection_closed, feedback, connection_lost, mirror_running,
-        video_reset, video_format, video_data, video_paused, audio_format, audio_data, audio_flush, volume;
+        video_reset, video_format, video_data, video_paused, audio_format, audio_data, audio_flush, volume,
+        show_pin, client_paired, is_paired;
 } g_java;
 
 static raop_t *g_raop;
@@ -181,6 +182,45 @@ static void cb_audio_set_volume(void *cls, float volume) {
     NOTIFY(volume, (jfloat) volume);
 }
 
+/* ---------- PIN (stesso meccanismo di "uxplay -pin -reg") ---------- */
+
+/* PIN e chiavi pubbliche in base64 sono ASCII: NewStringUTF è sicuro */
+static void cb_display_pin(void *cls, char *pin) {
+    (void) cls;
+    JNIEnv *env = thread_env();
+    if (!env) return;
+    jstring jpin = (*env)->NewStringUTF(env, pin);
+    NOTIFY(show_pin, jpin);
+    (*env)->DeleteLocalRef(env, jpin);
+}
+
+static void cb_register_client(void *cls, const char *device_id, const char *public_key, const char *name) {
+    (void) cls;
+    (void) device_id;
+    JNIEnv *env = thread_env();
+    if (!env) return;
+    jstring jkey = (*env)->NewStringUTF(env, public_key);
+    jbyteArray jname = new_bytes(env, name ? name : "", name ? (int) strlen(name) : 0);
+    NOTIFY(client_paired, jkey, jname);
+    (*env)->DeleteLocalRef(env, jkey);
+    (*env)->DeleteLocalRef(env, jname);
+}
+
+/* un dispositivo che torna è ammesso senza PIN solo se è fra quelli già abbinati */
+static bool cb_check_register(void *cls, const char *public_key) {
+    (void) cls;
+    JNIEnv *env = thread_env();
+    if (!env || !g_java.listener) return false;
+    jstring jkey = (*env)->NewStringUTF(env, public_key);
+    jboolean known = (*env)->CallBooleanMethod(env, g_java.listener, g_java.is_paired, jkey);
+    if ((*env)->ExceptionCheck(env)) {
+        clear_exception(env);
+        known = JNI_FALSE;
+    }
+    (*env)->DeleteLocalRef(env, jkey);
+    return known == JNI_TRUE;
+}
+
 /* ---------- controllo, chiamato da Kotlin ---------- */
 
 static bool cache_listener(JNIEnv *env, jobject listener) {
@@ -203,6 +243,9 @@ static bool cache_listener(JNIEnv *env, jobject listener) {
     METHOD(audio_data, "onAudioData", "([BIJ)V")
     METHOD(audio_flush, "onAudioFlush", "()V")
     METHOD(volume, "onVolume", "(F)V")
+    METHOD(show_pin, "onShowPin", "(Ljava/lang/String;)V")
+    METHOD(client_paired, "onClientPaired", "(Ljava/lang/String;[B)V")
+    METHOD(is_paired, "isClientPaired", "(Ljava/lang/String;)Z")
 #undef METHOD
     g_java.listener = (*env)->NewGlobalRef(env, listener);
     return g_java.listener != NULL;
@@ -227,7 +270,8 @@ static void release_all(JNIEnv *env) {
 /* Restituisce la porta in ascolto, oppure un numero negativo che indica il passo fallito. */
 JNIEXPORT jint JNICALL
 Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_start(JNIEnv *env, jobject thiz, jbyteArray jname, jbyteArray jaddress,
-                                              jstring jkeyfile, jobject listener, jboolean debug) {
+                                              jstring jkeyfile, jobject listener, jboolean debug,
+                                              jboolean require_pin) {
     (void) thiz;
     if (g_raop) return -1;
 
@@ -245,7 +289,7 @@ Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_start(JNIEnv *env, jobject thiz,
     if (!cache_listener(env, listener)) return -3;
 
     int error = 0;
-    g_dnssd = dnssd_init(name, name_len, address, sizeof(address), 0, &error);
+    g_dnssd = dnssd_init(name, name_len, address, sizeof(address), require_pin ? 1 : 0, &error);
     if (!g_dnssd || error) {
         release_all(env);
         return -4;
@@ -270,6 +314,9 @@ Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_start(JNIEnv *env, jobject thiz,
     callbacks.audio_get_format = cb_audio_get_format;
     callbacks.report_client_request = cb_report_client_request;
     callbacks.mirror_video_running = cb_mirror_running;
+    callbacks.display_pin = cb_display_pin;
+    callbacks.register_client = cb_register_client;
+    callbacks.check_register = cb_check_register;
 
     g_raop = raop_init(&callbacks);
     if (!g_raop) {
@@ -292,6 +339,9 @@ Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_start(JNIEnv *env, jobject thiz,
     raop_set_plist(g_raop, "height", 1080);
     raop_set_plist(g_raop, "refreshRate", 60);
     raop_set_plist(g_raop, "maxFPS", 30);
+    if (require_pin) {
+        raop_set_plist(g_raop, "pin", 0); /* 0: un PIN casuale diverso a ogni richiesta */
+    }
 
     g_port = raop_get_port(g_raop);
     if (raop_start_httpd(g_raop, &g_port) < 0 || !g_port) {

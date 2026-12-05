@@ -34,6 +34,11 @@ typedef struct srp_s {
     unsigned char verifier[SRP_VERIFIER_SIZE];
     unsigned char session_key[SRP_SESSION_KEY_SIZE];
     unsigned char private_key[SRP_PRIVATE_KEY_SIZE];
+    /* FuocoAriaTv: diventa true solo dopo che srp_validate_proof ha verificato
+     * che il client conosce davvero il PIN. session_key resta a zero (calloc)
+     * finche' non succede: senza questo campo, srp_confirm_pair_setup si
+     * fidava di quella chiave anche se non era mai stata calcolata. */
+    bool proof_ok;
 } srp_t;
 
 struct pairing_s {
@@ -156,6 +161,21 @@ pairing_session_check_handshake_status(pairing_session_t *session)
     default:
         return -1;
     }
+}
+
+/* FuocoAriaTv: vedi pairing.h */
+bool
+pairing_session_did_pin_setup(pairing_session_t *session)
+{
+    assert(session);
+    return session->pair_setup;
+}
+
+bool
+pairing_session_is_verified(pairing_session_t *session)
+{
+    assert(session);
+    return session->status == STATUS_FINISHED;
 }
 
 int
@@ -580,6 +600,13 @@ srp_validate_proof(pairing_session_t *session, pairing_t *pairing, const unsigne
     const unsigned char *session_key  = NULL;
     const unsigned char *M2 = NULL;
 
+    /* FuocoAriaTv: senza passare prima da srp_new_user (passo 1) non c'e'
+     * nessun session->srp: senza questo controllo si leggerebbe un puntatore
+     * NULL e il processo andrebbe in crash. */
+    if (!session->srp) {
+        return -1;
+    }
+
     struct SRPVerifier *verifier = srp_verifier_new(SRP_SHA, SRP_NG, (const char *) session->username,
                                                     (const unsigned char *) session->srp->salt, SRP_SALT_SIZE,
                                                     (const unsigned char *) session->srp->verifier, SRP_VERIFIER_SIZE,
@@ -601,6 +628,7 @@ srp_validate_proof(pairing_session_t *session, pairing_t *pairing, const unsigne
         return -2;
     }
     memcpy(session->srp->session_key, session_key, len_K);
+    session->srp->proof_ok = true; /* FuocoAriaTv: solo da qui in poi la session_key e' valida */
     memcpy(proof, M2, proof_len);
     srp_verifier_delete(verifier);
     return 0;
@@ -611,7 +639,16 @@ srp_confirm_pair_setup(pairing_session_t *session, pairing_t *pairing,
     unsigned char aesKey[16] = {0}, aesIV[16] = {0};
     unsigned char hash[SHA512_DIGEST_LENGTH] = {0};
     unsigned char pk[ED25519_KEY_SIZE] = {0};
-    /* decrypt client epk to get client pk, authenticate with auth_tag*/ 
+    /* decrypt client epk to get client pk, authenticate with auth_tag*/
+
+    /* FuocoAriaTv: senza passare prima da un passo 2 verificato con successo,
+     * session->srp->session_key resta tutta a zero (o non esiste affatto se
+     * manca anche il passo 1): un intruso potrebbe completare l'abbinamento
+     * senza mai dimostrare di conoscere il PIN, calcolando epk/authTag per
+     * quella chiave nota e fissa. Qui lo blocchiamo. */
+    if (!session->srp || !session->srp->proof_ok) {
+        return -1;
+    }
 
     const char *salt = "Pair-Setup-AES-Key";
     sha_ctx_t *ctx = sha_init();

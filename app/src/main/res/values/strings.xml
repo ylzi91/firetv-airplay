@@ -5,7 +5,10 @@
     <string name="instructions">Su iPhone o iPad apri il Centro di Controllo,\ntocca “Duplicazione schermo” e scegli questo nome.</string>
     <string name="address">Indirizzo IP: %1$s</string>
     <string name="no_network">Nessuna connessione di rete</string>
-    <string name="phase_note">Durante la duplicazione, il tasto centrale del telecomando cambia il formato.</string>
+    <string name="pin_title">Inserisci questo codice su iPhone o iPad</string>
+    <string name="pin_setting_on">PIN al primo collegamento: attivo</string>
+    <string name="pin_setting_off">PIN al primo collegamento: disattivato</string>
+    <string name="hint_framing">Durante la duplicazione, il tasto centrale del telecomando cambia il formato.</string>
     <string name="framing_auto">Formato automatico: i video 16:9 riempiono lo schermo</string>
     <string name="framing_original">Formato originale: immagine intera</string>
     <string name="framing_zoom">Formato 16:9: sempre ingrandito</string>
