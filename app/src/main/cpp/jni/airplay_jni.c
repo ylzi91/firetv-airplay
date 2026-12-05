@@ -226,7 +226,7 @@ static void release_all(JNIEnv *env) {
 
 /* Restituisce la porta in ascolto, oppure un numero negativo che indica il passo fallito. */
 JNIEXPORT jint JNICALL
-Java_local_firetv_airplay_NativeAirPlay_start(JNIEnv *env, jobject thiz, jbyteArray jname, jbyteArray jaddress,
+Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_start(JNIEnv *env, jobject thiz, jbyteArray jname, jbyteArray jaddress,
                                               jstring jkeyfile, jobject listener, jboolean debug) {
     (void) thiz;
     if (g_raop) return -1;
@@ -309,7 +309,7 @@ Java_local_firetv_airplay_NativeAirPlay_start(JNIEnv *env, jobject thiz, jbyteAr
 }
 
 JNIEXPORT jbyteArray JNICALL
-Java_local_firetv_airplay_NativeAirPlay_txtRecord(JNIEnv *env, jobject thiz, jboolean raop) {
+Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_txtRecord(JNIEnv *env, jobject thiz, jboolean raop) {
     (void) thiz;
     if (!g_dnssd) return (*env)->NewByteArray(env, 0);
     int length = 0;
@@ -318,7 +318,7 @@ Java_local_firetv_airplay_NativeAirPlay_txtRecord(JNIEnv *env, jobject thiz, jbo
 }
 
 JNIEXPORT void JNICALL
-Java_local_firetv_airplay_NativeAirPlay_disconnectClients(JNIEnv *env, jobject thiz) {
+Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_disconnectClients(JNIEnv *env, jobject thiz) {
     (void) env;
     (void) thiz;
     if (g_raop) raop_remove_known_connections(g_raop);
@@ -326,7 +326,7 @@ Java_local_firetv_airplay_NativeAirPlay_disconnectClients(JNIEnv *env, jobject t
 
 /* Come fa uxplay.cpp dopo una connessione persa. Restituisce la porta (di norma la stessa). */
 JNIEXPORT jint JNICALL
-Java_local_firetv_airplay_NativeAirPlay_restartServer(JNIEnv *env, jobject thiz) {
+Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_restartServer(JNIEnv *env, jobject thiz) {
     (void) env;
     (void) thiz;
     if (!g_raop) return -1;
@@ -346,14 +346,14 @@ Java_local_firetv_airplay_NativeAirPlay_restartServer(JNIEnv *env, jobject thiz)
 }
 
 JNIEXPORT jlong JNICALL
-Java_local_firetv_airplay_NativeAirPlay_localTimeNs(JNIEnv *env, jobject thiz) {
+Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_localTimeNs(JNIEnv *env, jobject thiz) {
     (void) env;
     (void) thiz;
     return (jlong) get_local_time();
 }
 
 JNIEXPORT void JNICALL
-Java_local_firetv_airplay_NativeAirPlay_stop(JNIEnv *env, jobject thiz) {
+Java_io_github_ylzi91_fuocoariatv_NativeAirPlay_stop(JNIEnv *env, jobject thiz) {
     (void) thiz;
     release_all(env);
 }

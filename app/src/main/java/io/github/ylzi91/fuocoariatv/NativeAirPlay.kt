@@ -1,4 +1,4 @@
-package local.firetv.airplay
+package io.github.ylzi91.fuocoariatv
 
 /**
  * Ponte JNI verso la libreria di UxPlay (src/main/cpp/jni/airplay_jni.c).

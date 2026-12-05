@@ -26,7 +26,7 @@ ADB=~/Claude/firetv/tools/platform-tools/adb
 TV=192.168.1.3:5555          # l'indirizzo è scritto anche sulla schermata di attesa
 $ADB connect $TV
 $ADB -s $TV install -r app/build/outputs/apk/release/app-release.apk
-$ADB -s $TV shell cmd package compile -m speed -f local.firetv.airplay   # avvio più rapido
+$ADB -s $TV shell cmd package compile -m speed -f io.github.ylzi91.fuocoariatv   # avvio più rapido
 ```
 
 L'APK già pronto è anche nelle release del repository su GitHub.
@@ -53,7 +53,7 @@ Ogni 5 secondi di duplicazione compaiono i resoconti di video (ritardo del decod
 
 | File | Contenuto |
 |---|---|
-| `app/src/main/java/local/firetv/airplay/AirPlayReceiver.kt` | ciclo di vita del ricevitore, riconnessione |
+| `app/src/main/java/io/github/ylzi91/fuocoariatv/AirPlayReceiver.kt` | ciclo di vita del ricevitore, riconnessione |
 | `…/MdnsAdvertiser.kt` | annuncio sulla rete (NsdManager) |
 | `…/VideoDecoder.kt`, `VideoFramer.kt` | video e formato a schermo |
 | `…/AudioPlayer.kt` | audio e sincronizzazione |

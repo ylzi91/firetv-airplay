@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "local.firetv.airplay"
+    namespace = "io.github.ylzi91.fuocoariatv"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
     ndkVersion = "27.3.13750724"
 
     defaultConfig {
-        applicationId = "local.firetv.airplay"
+        applicationId = "io.github.ylzi91.fuocoariatv"
         minSdk = 28 // Fire OS 7 = Android 9
         targetSdk = 34
         versionCode = 7

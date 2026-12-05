@@ -1,4 +1,4 @@
-package local.firetv.airplay
+package io.github.ylzi91.fuocoariatv
 
 import android.media.MediaCodec
 import android.media.MediaFormat
