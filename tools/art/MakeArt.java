@@ -39,6 +39,28 @@ public class MakeArt {
         File store = new File(root, "store/art");
         save(icon(512), new File(store, "icon-512.png"));
         save(storeBanner(), new File(store, "banner-1280x720.png"));
+        save(storeBackground(), new File(store, "background-1920x1080.png"));
+    }
+
+    /**
+     * Immagine di sfondo 1920x1080 per la scheda Fire TV: resta dietro al testo che Amazon
+     * sovrappone, quindi il marchio va tenuto piccolo e fuori dal centro, ma comunque entro
+     * l'area sicura 1214x830.
+     */
+    static BufferedImage storeBackground() {
+        int width = 1920;
+        int height = 1080;
+        int safeWidth = 1214;
+        int safeHeight = 830;
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = canvas(image);
+        background(g, width, height);
+        double markSize = safeHeight * 0.32;
+        double x = (width + safeWidth) / 2.0 - markSize * 1.15;
+        double y = (height + safeHeight) / 2.0 - markSize * 1.15;
+        mark(g, x, y, markSize);
+        g.dispose();
+        return image;
     }
 
     /** Banner 1280x720 per la scheda dello store: sfondo opaco, marchio entro l'area sicura. */

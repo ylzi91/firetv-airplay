@@ -5,6 +5,8 @@
 - `art/icon-512.png` — icona 512×512, sfondo trasparente (per lo slot "icone tablet").
 - `art/banner-1280x720.png` — immagine 1280×720, senza trasparenza, marchio entro l'area sicura
   882×448 indicata da Amazon per l'icona Fire TV.
+- `art/background-1920x1080.png` — immagine di sfondo 1920×1080 per la scheda Fire TV, senza
+  trasparenza, marchio discreto entro l'area sicura 1214×830 (Amazon vi sovrappone testo).
 - `screenshots/` — tre screenshot 1920×1080 (JPEG, senza trasparenza) presi davvero dall'app:
   la schermata di attesa, il PIN mostrato a un primo collegamento, la schermata Informazioni.
 
